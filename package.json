@@ -1,0 +1,26 @@
+{
+  "name": "agentic-systems-lab",
+  "private": true,
+  "packageManager": "pnpm@10.30.3",
+  "engines": {
+    "node": "^24.15.0"
+  },
+  "type": "module",
+  "scripts": {
+    "fintech:dev": "pnpm --filter @lab/fintech-console dev",
+    "insurance:dev": "pnpm --filter @lab/insurance-console dev",
+    "healthcare:dev": "pnpm --filter @lab/healthcare-console dev"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "jsdom": "31.0.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

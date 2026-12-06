@@ -1,0 +1,51 @@
+load("@npm//:defs.bzl", "npm_link_all_packages")
+load("//rules/frontend:defs.bzl", "tsc_typecheck", "vite_build", "vitest_test")
+load("//rules/oci:defs.bzl", "static_site_image")
+
+package(default_visibility = ["//visibility:private"])
+
+npm_link_all_packages(name = "node_modules")
+
+# bazel build //apps/healthcare/console:build → bazel-bin/apps/console/dist. `pnpm console:dev` stays the edit loop.
+vite_build(
+    name = "build",
+    srcs = [
+        "index.html",
+        "package.json",
+        "vite.config.ts",
+        ":node_modules",
+        "//apps/healthcare/console/src",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+tsc_typecheck(
+    name = "typecheck",
+    data = [
+        "tsconfig.json",
+        "vite.config.ts",
+        "vitest.config.ts",
+        ":node_modules",
+        "//apps/healthcare/console/src",
+        "//apps/healthcare/console/src:specs",
+    ],
+)
+
+vitest_test(
+    name = "test",
+    data = [
+        "package.json",
+        "vitest.config.ts",
+        ":node_modules",
+        "//apps/healthcare/console/src",
+        "//apps/healthcare/console/src:specs",
+    ],
+)
+
+# bazel run //apps/healthcare/console:image_load → agentic-lab/healthcare-console:dev (nginx serving the build, /api → control plane)
+static_site_image(
+    name = "image",
+    nginx_config = "nginx/default.conf",
+    repository = "agentic-lab/healthcare-console",
+    site = ":build",
+)

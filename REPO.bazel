@@ -1,0 +1,7 @@
+"""Repository-wide settings: Bazel never walks into pnpm's node_modules folders or the Phase 0 foundations labs
+(plain Python with their own virtual environment, outside the Bazel graph)."""
+
+ignore_directories([
+    "**/node_modules",
+    "foundations",
+])

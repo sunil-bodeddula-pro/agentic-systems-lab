@@ -1,0 +1,6 @@
+# `apps.fintech` is a Python package (see //apps:init_py).
+filegroup(
+    name = "init_py",
+    srcs = ["__init__.py"],
+    visibility = ["//apps/fintech:__subpackages__"],
+)

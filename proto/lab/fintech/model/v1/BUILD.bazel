@@ -1,0 +1,6 @@
+load("//rules/proto:defs.bzl", "lab_proto")
+
+lab_proto(
+    name = "model_service",
+    src = "model_service.proto",
+)

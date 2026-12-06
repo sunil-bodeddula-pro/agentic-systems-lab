@@ -1,0 +1,32 @@
+load("//rules/kotlin:defs.bzl", "kt_junit_test")
+
+kt_junit_test(
+    name = "ControlPlaneApiTest",
+    test_package = "lab.fintech.controlplane",
+    deps = [
+        "//apps/fintech/control_plane",
+        "//proto/lab/fintech/model/v1:model_service_kt_grpc",
+        "//proto/lab/fintech/model/v1:model_service_kt_proto",
+        "@maven//:io_grpc_grpc_api",
+        "@maven//:io_grpc_grpc_inprocess",
+        "@maven//:io_ktor_ktor_client_core_jvm",
+        "@maven//:io_ktor_ktor_http_jvm",
+        "@maven//:io_ktor_ktor_server_core_jvm",
+        "@maven//:io_ktor_ktor_server_test_host_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_serialization_json_jvm",
+    ],
+)
+
+kt_junit_test(
+    name = "ControlPlaneHealthCheckTest",
+    test_package = "lab.fintech.controlplane",
+    deps = [
+        "//apps/fintech/control_plane",
+        "//apps/fintech/control_plane:server_lib",
+        "@maven//:io_grpc_grpc_api",
+        "@maven//:io_grpc_grpc_inprocess",
+        "@maven//:io_ktor_ktor_server_cio_jvm",
+        "@maven//:io_ktor_ktor_server_core_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core_jvm",
+    ],
+)

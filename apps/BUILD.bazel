@@ -1,0 +1,6 @@
+# `apps` is a Python package so modules import as `apps.<domain>.model_service.*`.
+filegroup(
+    name = "init_py",
+    srcs = ["__init__.py"],
+    visibility = ["//apps:__subpackages__"],
+)

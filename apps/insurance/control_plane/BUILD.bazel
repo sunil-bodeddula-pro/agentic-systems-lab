@@ -1,0 +1,57 @@
+load("@rules_java//java:defs.bzl", "java_binary")
+load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
+load("//rules/oci:defs.bzl", "jvm_service_image")
+
+package(default_visibility = ["//apps/insurance/control_plane:__subpackages__"])
+
+kt_jvm_library(
+    name = "control_plane",
+    srcs = [
+        "ControlPlaneApi.kt",
+        "ModelServiceProbe.kt",
+        "ModelServiceStatus.kt",
+    ],
+    deps = [
+        "//proto/lab/insurance/model/v1:model_service_kt_grpc",
+        "//proto/lab/insurance/model/v1:model_service_kt_proto",
+        "@maven//:io_grpc_grpc_api",
+        "@maven//:io_ktor_ktor_server_core_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_serialization_json_jvm",
+    ],
+)
+
+kt_jvm_library(
+    name = "server_lib",
+    srcs = [
+        "ControlPlaneHealthCheck.kt",
+        "ControlPlaneServer.kt",
+    ],
+    deps = [
+        ":control_plane",
+        "@maven//:io_grpc_grpc_api",
+        "@maven//:io_grpc_grpc_netty",
+        "@maven//:io_ktor_ktor_server_cio_jvm",
+        "@maven//:io_ktor_ktor_server_core_jvm",
+    ],
+)
+
+# bazel run //apps/insurance/control_plane:server
+java_binary(
+    name = "server",
+    main_class = "lab.insurance.controlplane.ControlPlaneServer",
+    visibility = ["//visibility:public"],
+    runtime_deps = [
+        ":server_lib",
+        # Netty transport loads grpc-core's internals at runtime (caught by the smoke test in ../smoke).
+        "@maven//:io_grpc_grpc_core",
+        "@maven//:org_slf4j_slf4j_simple",
+    ],
+)
+
+# bazel run //apps/insurance/control_plane:image_load → agentic-lab/insurance-control-plane:dev
+jvm_service_image(
+    name = "image",
+    binary = ":server",
+    ports = ["8080/tcp"],
+    repository = "agentic-lab/insurance-control-plane",
+)

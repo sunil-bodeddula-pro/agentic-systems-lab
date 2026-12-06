@@ -1,0 +1,185 @@
+"""agentic-systems-lab — one Bazel graph for every domain app: Kotlin control planes, Python model services and
+React consoles, plus the shared platform parts they use.
+
+Versions are the newest stable releases as of 2026-12-04. Where Maven Central is ahead of the Bazel
+registry (gRPC), the registry's version wins: grpc-java's module builds the io.grpc jars from source at
+its own version, so the Maven pins below match it to keep one gRPC version on the classpath.
+"""
+
+module(
+    name = "agentic_systems_lab",
+    version = "0.0.0",
+)
+
+# ── Core ─────────────────────────────────────────────────────────────────────────────────────────────
+bazel_dep(name = "bazel_skylib", version = "1.9.2")
+bazel_dep(name = "platforms", version = "1.1.0")
+bazel_dep(name = "rules_shell", version = "0.10.0")
+bazel_dep(name = "buildifier_prebuilt", version = "10.2.0")
+
+# ── Java / Kotlin ────────────────────────────────────────────────────────────────────────────────────
+# 9.9.0, not 10.0.0: rules_java 10 removed the `compatibility_proxy` extension that rules_jvm_external 7.2 and
+# rules_kotlin still load. Move to 10 when they do.
+bazel_dep(name = "rules_java", version = "9.9.0")
+
+java_toolchains = use_extension("@rules_java//java:extensions.bzl", "toolchains")
+use_repo(java_toolchains, "remotejdk25_linux")
+
+# The Kotlin compiler is rules_kotlin's own release train: in 2.4.21 that is Kotlin 2.4.21 (compiler, Build Tools
+# API and its implementation ship and are tested together). Kotlin 2.5.0 is out but not yet supported by any
+# rules_kotlin release, so the stdlib below is pinned to 2.4.21 to match the compiler. Every library we use is
+# built against stdlib <= 2.4.10. (A `kt_toolchains.kotlin_compiler_repository` block, as copied from older
+# setups, is silently ignored by rules_kotlin 2.4.x: that extension does not exist and nothing loads its repo.)
+bazel_dep(name = "rules_kotlin", version = "2.4.21")
+
+# Our toolchain (//:kotlin_toolchain) must be registered, or rules_kotlin's default wins and emits Java 8 bytecode.
+register_toolchains("//:kotlin_toolchain")
+
+bazel_dep(name = "rules_jvm_external", version = "7.2")
+
+_GRPC_VERSION = "1.84.0"
+
+_KTOR_VERSION = "3.6.2"
+
+maven = use_extension("@rules_jvm_external//:extensions.bzl", "maven")
+maven.install(
+    name = "maven",
+    artifacts = [
+        "org.jetbrains.kotlin:kotlin-stdlib:2.4.21",
+        "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.11.0",
+        "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm:1.13.0",
+        # gRPC. grpc-java 1.84 is built for Netty 4.2, so plain grpc-netty works from this one repository —
+        # no separate shaded-jar repository needed.
+        "io.grpc:grpc-api:" + _GRPC_VERSION,
+        "io.grpc:grpc-core:" + _GRPC_VERSION,
+        "io.grpc:grpc-netty:" + _GRPC_VERSION,
+        "io.grpc:grpc-protobuf:" + _GRPC_VERSION,
+        "io.grpc:grpc-stub:" + _GRPC_VERSION,
+        "io.grpc:grpc-kotlin-stub:1.5.0",
+        "com.google.protobuf:protobuf-java:4.36.2",
+        "com.google.protobuf:protobuf-kotlin:4.36.2",
+        # HTTP API (CIO engine: pure Kotlin, no Netty of its own)
+        "io.ktor:ktor-server-core-jvm:" + _KTOR_VERSION,
+        "io.ktor:ktor-server-cio-jvm:" + _KTOR_VERSION,
+        "org.slf4j:slf4j-simple:2.0.20",
+        # Tests
+        "io.grpc:grpc-inprocess:" + _GRPC_VERSION,
+        "io.ktor:ktor-server-test-host-jvm:" + _KTOR_VERSION,
+        "junit:junit:4.13.2",
+        "com.google.truth:truth:1.4.5",
+    ],
+    fail_if_repin_required = True,
+    known_contributing_modules = [
+        "grpc-java",
+        "protobuf",
+    ],
+    lock_file = "//:maven_install.json",
+    repositories = ["https://repo1.maven.org/maven2"],
+)
+use_repo(maven, "grpc_kotlin_maven", "maven")
+
+# grpc_kotlin brings its own Maven repository with its own pins. Point the libraries it shares with us at
+# @maven, so each resolves to one version on the classpath (two copies fail at runtime with NoSuchMethodError).
+[
+    maven.override(
+        name = "grpc_kotlin_maven",
+        coordinates = coordinates,
+        target = target,
+        visibility = ["//visibility:public"],
+    )
+    for coordinates, target in {
+        "com.google.guava:guava": "@maven//:com_google_guava_guava",
+        "com.google.protobuf:protobuf-java": "@maven//:com_google_protobuf_protobuf_java",
+        "com.google.protobuf:protobuf-kotlin": "@maven//:com_google_protobuf_protobuf_kotlin",
+        "org.jetbrains.kotlin:kotlin-reflect": "@maven//:org_jetbrains_kotlin_kotlin_stdlib",
+        "org.jetbrains.kotlin:kotlin-stdlib": "@maven//:org_jetbrains_kotlin_kotlin_stdlib",
+        "org.jetbrains.kotlin:kotlin-stdlib-jdk7": "@maven//:org_jetbrains_kotlin_kotlin_stdlib",
+        "org.jetbrains.kotlin:kotlin-stdlib-jdk8": "@maven//:org_jetbrains_kotlin_kotlin_stdlib",
+        "org.jetbrains.kotlinx:kotlinx-coroutines-core": "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core_jvm",
+        "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm": "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core_jvm",
+    }.items()
+]
+
+# ── Proto / gRPC ─────────────────────────────────────────────────────────────────────────────────────
+bazel_dep(name = "rules_proto", version = "7.1.0")
+bazel_dep(name = "protobuf", version = "36.2", repo_name = "com_google_protobuf")
+bazel_dep(name = "grpc-java", version = "1.84.0", repo_name = "io_grpc_grpc_java")
+bazel_dep(name = "grpc_kotlin", version = "1.5.0")
+
+# ── Python ───────────────────────────────────────────────────────────────────────────────────────────
+bazel_dep(name = "rules_python", version = "2.5.2")
+
+python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+
+# Newest Python that rules_python 2.5.2 ships and grpcio / grpcio-tools publish wheels for.
+python.toolchain(
+    is_default = True,
+    python_version = "3.15",
+)
+
+pip = use_extension("@rules_python//python/extensions:pip.bzl", "pip")
+pip.parse(
+    hub_name = "pypi",
+    python_version = "3.15",
+    requirements_lock = "//python:requirements_lock.txt",
+)
+use_repo(pip, "pypi")
+
+# ── JavaScript / TypeScript ──────────────────────────────────────────────────────────────────────────
+bazel_dep(name = "aspect_bazel_lib", version = "2.22.5")
+bazel_dep(name = "aspect_rules_js", version = "3.6.1")
+bazel_dep(name = "rules_nodejs", version = "6.7.7")
+
+# Node 24 LTS; keep package.json `engines` and @types/node 24.x in step.
+node = use_extension("@rules_nodejs//nodejs:extensions.bzl", "node")
+node.toolchain(node_version = "24.22.1")
+
+npm = use_extension("@aspect_rules_js//npm:extensions.bzl", "npm")
+npm.npm_translate_lock(
+    name = "npm",
+    pnpm_lock = "//:pnpm-lock.yaml",
+)
+use_repo(npm, "npm")
+
+pnpm = use_extension("@aspect_rules_js//npm:extensions.bzl", "pnpm")
+use_repo(pnpm, "pnpm")
+
+# ── Container images ─────────────────────────────────────────────────────────────────────────────────
+bazel_dep(name = "rules_oci", version = "2.3.5")
+bazel_dep(name = "rules_pkg", version = "1.3.0")
+
+oci = use_extension("@rules_oci//oci:extensions.bzl", "oci")
+
+# Non-root bases pinned by digest (refresh: docker buildx imagetools inspect <image>:<tag>).
+oci.pull(
+    name = "distroless_java25",
+    digest = "sha256:4618e7a1a1f5177222985347e1ffd503076f6be5837b89c8fd02800bd8551bde",
+    image = "gcr.io/distroless/java25-debian13",
+    platforms = ["linux/amd64"],
+    tag = "nonroot",
+)
+
+# Its python3 (3.13) only runs rules_python's launcher, which then starts the hermetic Python 3.15 in the image.
+oci.pull(
+    name = "distroless_python3",
+    digest = "sha256:72de1dda9d4c52c370e2ef2d93c28e3e1a8193c92058b7dfa42bace38a83d114",
+    image = "gcr.io/distroless/python3-debian13",
+    platforms = ["linux/amd64"],
+    tag = "nonroot",
+)
+oci.pull(
+    name = "nginx_unprivileged",
+    digest = "sha256:0c79d56aee561a1d81c63f00eee5fb5fe29279560cdc55e91425133104c7fbe6",
+    image = "docker.io/nginxinc/nginx-unprivileged",
+    platforms = ["linux/amd64"],
+    tag = "1.29-alpine",
+)
+use_repo(
+    oci,
+    "distroless_java25",
+    "distroless_java25_linux_amd64",
+    "distroless_python3",
+    "distroless_python3_linux_amd64",
+    "nginx_unprivileged",
+    "nginx_unprivileged_linux_amd64",
+)

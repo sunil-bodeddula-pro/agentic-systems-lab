@@ -1,0 +1,21 @@
+{
+  "name": "@lab/insurance-console",
+  "private": true,
+  "type": "module",
+  "description": "Insurance — Policy & Claims System — operator console.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest run",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@testing-library/react": "16.3.3",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0"
+  }
+}

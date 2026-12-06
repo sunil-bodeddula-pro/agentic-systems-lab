@@ -1,0 +1,1 @@
+# Custom Bazel rules and macros for agentic-systems-lab. Each subfolder documents its macros in its defs.bzl.

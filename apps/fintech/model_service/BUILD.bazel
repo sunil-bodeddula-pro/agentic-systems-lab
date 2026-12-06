@@ -1,0 +1,42 @@
+load("@rules_python//python:defs.bzl", "py_binary", "py_library")
+load("//rules/oci:defs.bzl", "py_service_image")
+load("//rules/python:defs.bzl", "py_pytest_test")
+
+py_library(
+    name = "model_service_lib",
+    srcs = [
+        "__init__.py",
+        "model_service.py",
+        "server.py",
+        "//apps:init_py",
+        "//apps/fintech:init_py",
+    ],
+    deps = [
+        "//proto/lab/fintech/model/v1:model_service_py_grpc",
+        "@pypi//grpcio",
+        "@pypi//grpcio_health_checking",
+    ],
+)
+
+# bazel run //apps/fintech/model_service:server
+py_binary(
+    name = "server",
+    srcs = ["server.py"],
+    main = "server.py",
+    visibility = ["//visibility:public"],
+    deps = [":model_service_lib"],
+)
+
+py_pytest_test(
+    name = "model_service_test",
+    srcs = ["model_service_test.py"],
+    deps = [":model_service_lib"],
+)
+
+# bazel run //apps/fintech/model_service:image_load → agentic-lab/fintech-model-service:dev
+py_service_image(
+    name = "image",
+    binary = ":server",
+    ports = ["50051/tcp"],
+    repository = "agentic-lab/fintech-model-service",
+)

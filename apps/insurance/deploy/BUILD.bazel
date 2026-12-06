@@ -1,0 +1,16 @@
+load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
+
+_IMAGE_LOADS = [
+    "//apps/insurance/console:image_load",
+    "//apps/insurance/control_plane:image_load",
+    "//apps/insurance/model_service:image_load",
+]
+
+# bazel run //apps/insurance/deploy:load_images → agentic-lab/insurance-{console,control-plane,model-service}:dev in local Docker,
+# ready for `docker compose -f apps/insurance/deploy/compose.yaml up`.
+sh_binary(
+    name = "load_images",
+    srcs = ["load_images.sh"],
+    args = ["$(rootpath %s)" % image_load for image_load in _IMAGE_LOADS],
+    data = _IMAGE_LOADS,
+)

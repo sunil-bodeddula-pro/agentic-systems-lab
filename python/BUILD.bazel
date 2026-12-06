@@ -1,0 +1,2 @@
+# Locked third-party Python dependencies (see requirements.in for how to re-lock).
+exports_files(["requirements_lock.txt"])

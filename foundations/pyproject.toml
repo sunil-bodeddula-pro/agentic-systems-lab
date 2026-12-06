@@ -1,0 +1,29 @@
+[project]
+name = "foundations"
+version = "0.0.0"
+description = "Phase 0 labs (F1–F5): vectors, sampling, eval statistics, a tiny GPT and a raw agent loop."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "jupyterlab==4.6.7",
+    "matplotlib==3.11.2",
+    "numpy==2.5.5",
+    "ollama==0.6.5",
+    "pandas==3.1.2",
+    "scikit-learn==1.9.1",
+    "scipy==1.18.1",
+    "sentence-transformers==6.3.0",
+    "tiktoken==0.14.0",
+    "torch==2.15.0",
+]
+
+[tool.uv]
+package = false
+
+# CPU-only PyTorch: the tiny GPT trains fine on a CPU or a free Colab/Kaggle GPU, and this avoids multi-GB CUDA wheels.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
