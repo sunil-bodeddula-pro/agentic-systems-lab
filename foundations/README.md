@@ -14,15 +14,16 @@ rule (what to learn, what to skip) and the exit check are in
 
 ## Setup
 
-Plain Python with [`uv`](https://docs.astral.sh/uv/), **outside Bazel** (`REPO.bazel` ignores this folder): these labs
-are about the math, not the build. Versions are pinned in `pyproject.toml` and locked in `uv.lock`. PyTorch is the CPU
-build; use a free Colab or Kaggle GPU notebook if a lab needs more.
+Plain Python with `uv` (pinned by the repository's direnv setup), **outside Bazel** (`REPO.bazel` ignores this
+folder): these labs are about the math, not the build. Versions are pinned in `pyproject.toml` and locked in
+`uv.lock`. PyTorch is the CPU build; use a free Colab or Kaggle GPU notebook if a lab needs more.
 
 ```bash
 cd foundations
-uv sync                      # creates .venv with the locked versions
-uv run jupyter lab           # notebooks
-uv run python f2_sampling/bigram.py   # scripts
+direnv allow                 # once: this folder's .envrc adds the venv on top of the repository's tools
+uv sync                      # once: creates .venv with the locked versions (PyTorch CPU, ~200 MB)
+jupyter lab                  # notebooks — direnv has the venv on PATH, no `uv run` or activate needed
+python f2_sampling/bigram.py # scripts
 ```
 
 Week 5 also needs [Ollama](https://ollama.com) for local models.

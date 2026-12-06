@@ -53,9 +53,11 @@ changing it, not by having it rewritten.
 
 ## 3. Repository conventions (for reviews and handed-over work)
 
-- **No CI by design:** verify locally with `bazel test //...`, `bazel run //:buildifier.check`, and ShellCheck for
-  scripts (`docker run --rm -v "$PWD:/mnt:ro" -w /mnt koalaman/shellcheck:v0.10.0 <scripts>`). Never add GitHub
-  Actions or other hosted build steps.
+- **No CI by design:** verify locally with `tools/check.sh` (toolchain pins, buildifier, ShellCheck, `bazel test
+  //...`). Never add GitHub Actions or other hosted build steps.
+- **Host tools come from direnv:** `.envrc` puts the DotSlash-pinned `bazel`, `node`, `pnpm`, `uv` and `shellcheck`
+  from `tools/dotslash/` on `$PATH`. Never tell the owner to install them separately. Upgrade one with
+  `tools/dotslash_update.sh <tool> <version>`, then make `tools/check_toolchain_pins.sh` pass.
 - **The trust boundary:** each app's Python model service only **proposes**. It never touches the database and never
   causes a side effect. The Kotlin control plane decides, owns the database, and enforces auth, tenancy and policy.
 - **Apps stay separate:** an app never imports another app's code. Code needed by a second app moves to `platform/`

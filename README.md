@@ -78,12 +78,22 @@ The decision record: [docs/decisions/0001-stack-and-repository-layout.md](docs/d
 
 ## Getting started
 
-**Needs:** [Bazelisk](https://github.com/bazelbuild/bazelisk) (it reads `.bazelversion`) and Docker. Bazel fetches
-everything else (JDK 25, Kotlin, Python, Node and every library), pinned and locked. Phase 0 also needs
-[`uv`](https://docs.astral.sh/uv/).
+**Needs:** [direnv](https://direnv.net/) (hooked into your shell) and Docker. Nothing else to install.
 
 ```bash
-bazel test //...                                   # every app: Kotlin, Python and TypeScript tests + smoke tests
+direnv allow                                       # once after cloning (and when .envrc changes)
+cp .env.example .env                               # when you need API keys (Phase 1); .env is git-ignored
+```
+
+On every `cd` into the repository, direnv puts **pinned** `bazel`, `node`, `pnpm`, `uv` and `shellcheck` first on your
+`PATH` (DotSlash files in `tools/dotslash/`, downloaded and checksum-verified once) and loads your keys from `.env`.
+Bazel then fetches everything the build needs (JDK 25, Kotlin, Python, Node and every library), pinned and locked.
+Inside `foundations/`, direnv also activates the Phase 0 Python environment.
+
+```bash
+tools/check.sh                                     # every local check: pins, Bazel format, ShellCheck, all tests
+tools/check.sh --fast                              # the same without the tests
+bazel test //apps/fintech/...                      # one app's tests
 ./tools/e2e/run.sh fintech                         # one app from source with hot reload (console: http://127.0.0.1:5191)
 ./tools/e2e/kill.sh fintech                        # stop a stack left running
 
@@ -114,6 +124,7 @@ All three can run at the same time. Phase 0 runs outside Bazel: see [`foundation
 | `platform/` | Parts shared by more than one app, promoted in Phase 3 |
 | `writeups/` | Staff artifacts: eval reports, design docs, decision records, threat models |
 | `rules/`, `tools/`, `docker/` | Bazel macros, local dev stack, dev images |
+| `.envrc`, `tools/dotslash/` | direnv setup and pinned host tools (upgrade: `tools/dotslash_update.sh <tool> <version>`, then `tools/check_toolchain_pins.sh`) |
 
 ## Results
 

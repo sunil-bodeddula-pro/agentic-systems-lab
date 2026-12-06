@@ -27,7 +27,8 @@ This section is the **quick refresher** of the systems-level facts you will use 
 
 ### B. Local Dev Environment Setup
 - **Runtime:** the repo's Bazel workspace brings its own pinned JDK, Kotlin, Python and Node: you only need
-  [Bazelisk](https://github.com/bazelbuild/bazelisk) and Docker. Phase 0 labs use plain Python with `uv` in `foundations/`.
+  [direnv](https://direnv.net/) and Docker; direnv supplies pinned `bazel`, `node`, `pnpm`, `uv` and `shellcheck`.
+  Phase 0 labs use plain Python with `uv` in `foundations/`.
 - **Database:** PostgreSQL 16+ with the **`pgvector`** extension (`pgvector/pgvector:pg16` Docker image) — gives you relational tables, full-text search (`tsvector`), and vector search in one DB.
 - **API Keys (at least 2 providers so you can benchmark):** OpenAI, Anthropic, or Google Gemini (free/low-cost tiers are plenty for labs), plus optional local models via **Ollama** (`ollama.com`) for zero-cost offline testing.
 - **Observability & Evals:** Self-hosted **Langfuse** (Docker Compose) + **Promptfoo** (`npx promptfoo`).
