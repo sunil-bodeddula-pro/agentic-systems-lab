@@ -8,6 +8,7 @@ Read in order:
 | 01 | [`01_ai_systems_agentic_security_engineer_plan.md`](01_ai_systems_agentic_security_engineer_plan.md) | The role, the 5 pillars, the Week 0 base app + 12-week core plan, the 4-week security track, career positioning, path to Staff | Overview of all phases |
 | 02 | [`02_topic_basics_and_domain_projects.md`](02_topic_basics_and_domain_projects.md) | Day-one security baseline, the domain base app (T0), basics per topic in build order (T1–T7) + Fintech / Insurance / Healthcare project ideas and the unified capstone | Phases 1–2 |
 | 03 | [`03_agentic_ai_curriculum_and_labs.md`](03_agentic_ai_curriculum_and_labs.md) | Open datasets, modules 0, 0B (domain base app), 1–7 (4A data pipeline, 4B retrieval) and S1–S5 with concrete labs and done criteria | Phases 1–2 |
+| 04 | [`04_ai_engineer_roadmap.md`](04_ai_engineer_roadmap.md) | The whole track on one page as stages S0–S9: skills, where each is learned, the proof that ends each stage, and six gaps (G1–G6) added to the curriculum | All phases |
 
 **Timeline:** Phase 0 Foundations (~5 weeks) → Phase 1 Core Agentic on your primary domain (Week 0 base app +
 12 weeks) → Phase 2 Security (4 weeks) → Phase 3 the other two domains on the shared platform (~3 weeks each) →
