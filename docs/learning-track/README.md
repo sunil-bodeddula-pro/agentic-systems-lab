@@ -8,7 +8,7 @@ Read in order:
 | 01 | [`01_ai_systems_agentic_security_engineer_plan.md`](01_ai_systems_agentic_security_engineer_plan.md) | The role, the 5 pillars, the Week 0 base app + 12-week core plan, the 4-week security track, career positioning, path to Staff | Overview of all phases |
 | 02 | [`02_topic_basics_and_domain_projects.md`](02_topic_basics_and_domain_projects.md) | Day-one security baseline, the domain base app (T0), basics per topic in build order (T1–T7) + Fintech / Insurance / Healthcare project ideas and the unified capstone | Phases 1–2 |
 | 03 | [`03_agentic_ai_curriculum_and_labs.md`](03_agentic_ai_curriculum_and_labs.md) | Open datasets, modules 0, 0B (domain base app), 1–7 (4A data pipeline, 4B retrieval) and S1–S5 with concrete labs and done criteria | Phases 1–2 |
-| 04 | [`04_ai_engineer_roadmap.md`](04_ai_engineer_roadmap.md) | The whole track on one page as stages S0–S9: skills, where each is learned, the proof that ends each stage, and six gaps (G1–G6) added to the curriculum | All phases |
+| 04 | [`04_ai_engineer_roadmap.md`](04_ai_engineer_roadmap.md) | The whole track on one page as stages S0–S9: skills, where each is learned, and the proof that ends each stage | All phases |
 
 **Timeline:** Phase 0 Foundations (~5 weeks) → Phase 1 Core Agentic on your primary domain (Week 0 base app +
 12 weeks) → Phase 2 Security (4 weeks) → Phase 3 the other two domains on the shared platform (~3 weeks each) →
@@ -32,14 +32,19 @@ Use this to check coverage. If a concept you meet at work is missing here, add a
 | | Pretraining → SFT → RLHF/DPO → RL reasoning models; why hallucination & injection happen | `00` W5 | F5 |
 | | Inference: prefill/decode, KV cache, quantization, constrained decoding | `00` W5 | F5 |
 | | GenAI landscape: vision-language, CLIP, diffusion, speech | `00` W5 | — (concept only) |
+| | Choosing a model: closed vs open-weight, model cards, licence and data-retention terms | `00` W5 | `03` Lab 0 |
 | **How it connects** | Tokens vs embeddings vs prompt; one request end to end | `00` §1 | `03` 4A–4B |
 | **Application** | Domain system of record (the app agents integrate with) | `02` T0 | `03` 0B |
 | | Provider SDKs, retries, timeouts, token/cost logging | `03` Module 0 | Lab 0 |
 | | Context engineering, structured outputs, confidence | `02` T1 | `03` Module 1 |
+| | Context failure modes (too long, poisoned, distracted, conflicting) | `02` T1 | `03` Module 2 |
 | | Evals, tracing, prompt/model versioning, synthetic eval data | `02` T2 | `03` Module 2 |
 | | Tool design, MCP servers & clients | `02` T3 | `03` Module 3 |
+| | Agent framework literacy (without lock-in) | `02` T3 | `03` Module 3 |
+| | Working with AI coding agents | `03` §0 B | `03` Module 7 |
 | **Data** | Ingestion pipeline: parsing/OCR, cleaning, chunking, batch embedding, queues, incremental re-index, deletes, re-embedding, outbox sync | `02` T4 Part A | `03` Module 4A |
 | | Vector indexes (HNSW), hybrid search, reranking, retrieval metrics | `02` T4 Part B | `03` Module 4B |
+| | When `pgvector` stops being enough | `02` T4 Part B | `03` Module 4B |
 | | Structured data: text-to-SQL on read-only views, question routing | `02` T4 Part B | `03` Module 4B |
 | | Agent memory (short-term vs long-term) | `02` T4 | `03` Module 4B / 6 |
 | **Agents** | Workflow patterns vs bounded agent loops | `02` T5 | `03` Module 5 |
@@ -52,4 +57,5 @@ Use this to check coverage. If a concept you meet at work is missing here, add a
 | | Fine-tune vs RAG vs prompting; self-host vs API | `00` S-D1, S-D2 | Staff |
 | **Security** | Day-one baseline (identity, tenancy, no PII in traces, untrusted output) | `02` Security Baseline | every module |
 | | Tool authorization, prompt injection, tenant isolation, PII, red-team CI | `02` Part 2 | `03` S1–S5 |
+| | Fairness in decisions about people | `02` Security Topic 4 | `03` S4 |
 | **Electives** | Multi-agent / A2A, computer-use, voice agents, GraphRAG, fine-tuning data pipelines | `00` S-D5 | when needed |

@@ -258,6 +258,10 @@ Jay Alammar *The Illustrated Transformer* · *Attention Is All You Need* (2017) 
 - **Wider GenAI map (one paragraph each):** vision-language models (image → tokens), CLIP-style image/text
   embeddings, diffusion models (images by step-by-step denoising), speech-to-text and text-to-speech. Know what
   each is good for; don't study the math.
+- **Choosing a model deliberately:** closed API models vs **open-weight** models you can run yourself; what a
+  **model card** tells you (context length, training cut-off, licence, intended use) and why public benchmarks rarely
+  predict your task; a provider's **data-retention and region terms** matter as much as its scores in regulated
+  domains. Your own eval (Module 2) is the only benchmark that decides.
 - **Agent = LLM + loop + tools + memory + stop rules.** Your software owns the loop, the permissions and the stopping.
 
 **Why it matters later:** every Phase 1 module; latency/cost optimisation; explaining model behaviour to stakeholders.

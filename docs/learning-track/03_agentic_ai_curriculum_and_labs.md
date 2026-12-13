@@ -32,6 +32,7 @@ This section is the **quick refresher** of the systems-level facts you will use 
 - **Database:** PostgreSQL 16+ with the **`pgvector`** extension (`pgvector/pgvector:pg16` Docker image) — gives you relational tables, full-text search (`tsvector`), and vector search in one DB.
 - **API Keys (at least 2 providers so you can benchmark):** OpenAI, Anthropic, or Google Gemini (free/low-cost tiers are plenty for labs), plus optional local models via **Ollama** (`ollama.com`) for zero-cost offline testing.
 - **Observability & Evals:** Self-hosted **Langfuse** (Docker Compose) + **Promptfoo** (`npx promptfoo`).
+- **AI Coding Agents:** you will use coding agents while building this repo. Learn what they do well (boilerplate, refactors, tests from a clear spec), where they fail (silent wrong assumptions, security shortcuts), and what makes a repository easy for them: clear instructions, fast checks, small modules, good tests. The hand-built rule still holds — an agent builds only what `AGENTS.md` lets you hand over.
 - **Data Privacy Rule (Critical):** **Never** use real customer/patient PII or PHI in demo apps or third-party LLM APIs — use only public/synthetic datasets listed below.
 
 ---
@@ -81,10 +82,11 @@ This section is the **quick refresher** of the systems-level facts you will use 
 
 ## Module 0: Environment & Baseline API Harness (3–4 Hours)
 - **Prerequisites:** Phase 0 exit check passed (`00` §5). This module rebuilds your Phase 0 Lab F5 agent loop's client layer properly in your primary app's Python model service.
-- **Concepts to learn:** Provider SDKs (`openai`, `@anthropic-ai/sdk`, `@google/genai`), retries with exponential backoff, timeouts, token usage accounting, and structured logging.
+- **Concepts to learn:** Provider SDKs (`openai`, `@anthropic-ai/sdk`, `@google/genai`), retries with exponential backoff, timeouts, token usage accounting, and structured logging; choosing which models to compare (`00` Week 5, *Choosing a model deliberately*).
 - **Lab 0 — Multi-Provider LLM Client Wrapper:**
   - *Build:* A small Python module (`llm_client.py`) in the model service that calls 2 providers behind one interface, logs `{model, inputTokens, outputTokens, latencyMs, estimatedCostUsd}`, and enforces a hard timeout + 2 retries on `429`/`5xx`.
-  - *Done criteria:* `bazel test` runs the mocked tests; a separate live smoke script prints exact token cost and latency.
+  - *Model-choice note:* one page in `writeups/` naming the models you will compare from Module 2 on (at least one open-weight model run locally) and why: price, context length, licence, data-retention terms.
+  - *Done criteria:* `bazel test` runs the mocked tests; a separate live smoke script prints exact token cost and latency; the model-choice note exists.
   - *Security baseline:* API keys only from environment variables or a secrets file outside git; logs carry IDs, token counts and latency, never prompt text containing personal data.
 
 ---
@@ -123,7 +125,7 @@ This section is the **quick refresher** of the systems-level facts you will use 
   - Golden dataset versioning (JSONL / YAML).
   - Statistical rigour: 95% confidence intervals on every score, paired comparisons between models, sample-size planning, and judge–human agreement (Cohen's kappa).
   - Deterministic graders vs. binary pass/fail LLM-as-a-judge rubrics.
-  - Error-bucket analysis (reading traces to find the #1 failure mode).
+  - Error-bucket analysis (reading traces to find the #1 failure mode), including the context failure modes from `02` Topic 1 (too long, poisoned, distracted, conflicting).
   - Distributed tracing (Langfuse / OpenTelemetry) & tracking user edit distance.
   - **Prompts and model settings as versioned code:** prompt templates, model name, temperature and schema live in git with a version ID that is logged on every trace, so any score change can be traced to the change that caused it.
   - **Synthetic eval data:** using a strong model to generate extra test cases (paraphrases, edge cases, adversarial inputs) from your seed cases, then reviewing them by hand before they enter the golden set.
@@ -134,6 +136,7 @@ This section is the **quick refresher** of the systems-level facts you will use 
     3. Run the suite against **3 different models** (e.g., fast/small vs. mid vs. frontier) and log traces into local **Langfuse**.
     4. Hand-label ~30 cases and measure how well your LLM judge agrees with you (Cohen's kappa) before trusting it.
     5. Move prompts and model settings into versioned files; every trace and eval run records the prompt version.
+    6. Add at least **one regression case per context failure mode** (an overlong input, a poisoned earlier turn, irrelevant padding, two conflicting sources) and record which remedy fixed each.
   - *Done criteria:* A reproducible `bazel run //apps/<domain>/evals:run` command outputs a comparison table (accuracy % **with 95% CI**, paired difference vs baseline, p95 latency, cost per 1,000 runs) and fails CI only when the drop is statistically real, not on noise.
   - *Security baseline:* golden sets are built from public/synthetic data only; Langfuse traces log IDs, not raw personal data. Add one test that fails if an email or phone pattern appears in a trace.
 
@@ -146,12 +149,14 @@ This section is the **quick refresher** of the systems-level facts you will use 
   - Actionable error payloads (`error_code` + `recovery_hint`).
   - Idempotency keys (`request_id`) and `dry_run` previews on mutating tools.
   - Building an MCP server in the Kotlin control plane (official Kotlin SDK) and the client loop in the Python model service (official Python SDK).
+  - Framework literacy (`02` Topic 3): reading what an agent framework actually sends to the model.
 - **Lab 3 — Domain MCP Server + Tool-Calling Benchmark:**
   - *Integrate with:* the **Module 0B app's API** (already seeded with your domain dataset). The MCP server is a thin, LLM-friendly layer over that API, not a second copy of the data. Healthcare can also call the **OpenFDA API** directly.
   - *Build:*
     1. An MCP server exposing 4 read tools + 1 idempotent write tool (`dry_run` supported), each calling the Module 0B API.
     2. An MCP client loop in your backend that lets the LLM call tools to answer multi-step user requests.
     3. A 20-case tool-calling eval checking that the right tool + valid arguments are chosen.
+    4. A half-page write-up after reading the tool-calling path of one popular agent framework or vendor agent SDK: what it sends to the model that yours does not, what it would save you, and when you would adopt it.
   - *Done criteria:* Agent completes multi-step queries using your MCP server with ≥ 90% tool-selection accuracy and handles tool errors cleanly without crashing.
   - *Security baseline:* no tool has a `tenant_id` or `user_id` parameter. The server forwards the session's identity to the Module 0B API, so the base app's own role checks still apply. The full policy gateway comes later, in Security Module S1.
 
@@ -182,7 +187,7 @@ This section is the **quick refresher** of the systems-level facts you will use 
 ## Module 4B: Hybrid Retrieval, Structured Data & Grounded Citations (Week 8)
 - **Prerequisites:** Module 4A.
 - **Concepts to learn:** (full list: `02` Topic 4, Part B)
-  - Bi-encoder retrieval vs cross-encoder reranking; vector normalization; exact vs approximate (HNSW) search and filtered-search pitfalls.
+  - Bi-encoder retrieval vs cross-encoder reranking; vector normalization; exact vs approximate (HNSW) search and filtered-search pitfalls; when `pgvector` stops being enough.
   - Hybrid search: Postgres full-text search (`tsvector` / BM25) + `pgvector` cosine search + Reciprocal Rank Fusion (RRF) + reranking.
   - Retrieval metrics (**recall@k**, **MRR**) measured separately from answer quality.
   - Query rewriting, retrieval as a tool (agentic RAG), long context vs RAG.
@@ -195,6 +200,7 @@ This section is the **quick refresher** of the systems-level facts you will use 
     3. Grounded Q&A endpoint returning `{answer, citations: [{index, docId, section, quote}], grounded: boolean}`.
     4. A router that sends aggregate questions ("total refunds last month") to a read-only, tenant-scoped SQL view instead of the documents.
     5. Eval suite including **10 unanswerable questions** verifying the model refuses instead of hallucinating.
+    6. Measure your index size and p95 query latency (with and without the tenant filter) and write down the load at which you would move off `pgvector`, and to what.
   - *Done criteria:* Hybrid search beats vector-only search on exact code/ID queries (shown with recall@5 and CIs); ≥ 90% refusal accuracy on unanswerable questions; every factual claim links to a real chunk; aggregate questions are answered from SQL, not guessed from documents.
   - *Security baseline:* filter on `tenant_id` **inside** the SQL/vector query, never after retrieval. The text-to-SQL path uses a read-only database role and views that already filter by tenant. Security Module S3 then only adds role scopes, cache keys and leakage tests, with no schema rework.
 
@@ -231,6 +237,7 @@ This section is the **quick refresher** of the systems-level facts you will use 
   - Streaming end to end: gRPC server-streaming (model service) → Server-Sent Events (control plane) → React (`EventSource` / `fetch` streams), with tool-progress events.
   - Low-confidence field highlighting, inline citation popovers, HITL diff approval cards, and manual fallback UX.
   - **Releasing AI changes safely (Week 12):** a prompt or model change ships like code: offline eval gate in CI → **shadow** run on real traffic (new version runs, its output is only logged) → **canary** to a small share of users → watch online metrics (edit distance, acceptance rate, cost) → full rollout, with instant rollback. Use the same playbook when a provider deprecates a model.
+  - Working with AI coding agents (§0 B): writing repository instructions an agent can follow, and measuring whether they help.
   - Cost & latency (Week 12): model routing (fast model for extraction/classification, frontier model for hard reasoning), prompt/semantic caching and fallback models, each change checked against your Module 2 eval suite.
 - **Lab 7 — Fullstack Streaming Copilot UI + Capstone Write-Up:**
   - *Build:* A React 19 web UI wired to your backend that:
@@ -241,6 +248,7 @@ This section is the **quick refresher** of the systems-level facts you will use 
     5. Gracefully falls back to the Module 0B manual form if the LLM API returns `503` or times out.
     6. (Week 12) Routes requests by difficulty and caches stable prefixes, with the cost and latency gain measured.
     7. (Week 12) Ships one prompt change through the full eval gate → shadow → canary path, behind a feature flag.
+    8. Writes the agent-instructions section for your domain app yourself, then hands a coding agent two small plumbing tasks from the `AGENTS.md` hand-over list, one before and one after, and records whether each passed your checks first time.
   - *Done criteria:* End-to-end demo works smoothly + 1-page **Architecture & Eval Report** documenting accuracy, latency, cost, tradeoffs and **before/after metrics against the Module 0B baseline** (time per case, fields typed by hand).
 
 ---
@@ -279,10 +287,11 @@ This section is the **quick refresher** of the systems-level facts you will use 
 ---
 
 ## Security Module S4: PII / PHI Minimization & Governance (Track Week 3 — Part B)
-- **Concepts to learn:** Ingress PII/PHI detection & reversible tokenization (**Microsoft Presidio** or regex + NER), Zero-Data-Retention (ZDR) routing, and zero-PII logging/tracing hygiene.
+- **Concepts to learn:** Ingress PII/PHI detection & reversible tokenization (**Microsoft Presidio** or regex + NER), Zero-Data-Retention (ZDR) routing, zero-PII logging/tracing hygiene, and fairness in decisions about people (`02` Security Topic 4).
 - **Lab S4 — PII/PHI Redaction Proxy:**
   - *Build:* Add an ingress/egress proxy before external LLM calls that replaces emails, phones, SSNs, PAN/IBANs, and patient names with opaque tokens (`<EMAIL_1>`, `<ACCT_1>`), logs only redacted payloads to Langfuse, and re-hydrates tokens only in the trusted response layer when authorized.
-  - *Done criteria:* Automated trace inspection asserts **0 raw PII/PHI strings** appear in outbound LLM requests or observability logs.
+  - *Fairness eval:* give your synthetic dataset a synthetic group attribute, run your domain's decision step (credit/dispute, claim, triage) and report outcome rates per group with 95% CIs (`evalstats`); try one proxy-removal fix and measure it.
+  - *Done criteria:* Automated trace inspection asserts **0 raw PII/PHI strings** appear in outbound LLM requests or observability logs; the fairness eval report shows per-group rates with CIs.
 
 ---
 

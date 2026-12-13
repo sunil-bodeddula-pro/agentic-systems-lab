@@ -91,6 +91,7 @@ later show what the agent improved. That is the strongest story for a portfolio 
 
 ### Basics to Learn
 - **Tokens & Context Windows:** How input/output tokens are counted, context rot (quality drops when prompts are bloated), and placing critical instructions at the start/end.
+- **Context Failure Modes & Long Runs:** Name how a context goes wrong — *too long* (quality falls off), *poisoned* (a wrong earlier output is repeated as fact), *distracted* (irrelevant material pulls the answer off course), *conflicting* (sources disagree and the model silently picks one). Remedies: summarize-and-compact long histories, give a sub-task its own clean context and return only its result, and cite and rank sources so conflicts are visible.
 - **System vs. Developer vs. User Messages:** Separating immutable rules/schemas from dynamic runtime context and untrusted user input.
 - **Strict Structured Outputs:** JSON Schema / Pydantic constrained decoding (provider structured-output modes), handling `null`/optional fields, enums, and explicit `"unknown"` / `"needs_review"` states so the model never invents values.
 - **Prompt Caching & Model Routing:** Keeping static instructions + schemas as a stable prefix for provider caching; routing easy extraction to fast/cheap models and ambiguous cases to frontier models.
@@ -135,6 +136,7 @@ later show what the agent improved. That is the strongest story for a portfolio 
 - **Designing LLM-Friendly Tools:** Coarse-grained domain actions (e.g., `lookup_policy_coverage`) instead of raw SQL/CRUD; crystal-clear descriptions, parameter constraints, and enums.
 - **Error-as-Feedback Design:** Returning structured, actionable errors (`{"error": "POLICY_NOT_FOUND", "hint": "Ask user for 10-digit policy ID"}`) so the model recovers gracefully.
 - **Idempotency & Dry-Run Mode:** Passing client-generated idempotency keys (`request_id`) on every write tool and offering `dry_run: true` previews.
+- **Framework Literacy (without lock-in):** This track calls provider SDKs directly so you see every token sent. You will still review code built on agent frameworks and vendor agent SDKs: know what they typically add (prompt templates, hidden retries, tool-schema generation, memory), how to read what they actually send, and the conditions under which one earns its place.
 - **MCP Fundamentals:** Understanding MCP's 3 primitives — **Tools** (actions), **Resources** (read-only data), **Prompts** (reusable templates) — and stdio vs. Streamable HTTP transports, using the official Kotlin SDK (servers in the control plane) and Python SDK (client in the model service).
 
 ### Real-World Domain Projects
@@ -187,7 +189,9 @@ ONLINE — every question
 ### Basics to Learn — Part B: Retrieval & Grounded Generation
 - **Vector indexes:** exact search vs **approximate nearest neighbour (ANN)**; `pgvector` **HNSW** index and its
   recall/latency trade-off; why metadata filters (`tenant_id`, date) combined with ANN can silently return too few
-  results, and how to check for it. Structure-aware chunking (by headings, clauses, tables, or markdown sections) rather than naive fixed-character splits; storing rich metadata (`doc_id`, `effective_date`, `section`, `version`).
+  results, and how to check for it. **When `pgvector` stops being enough:** the index no longer fits in memory, very
+  high write rates, tenants of wildly different sizes, or filtered search turning slow — know what a dedicated vector
+  store trades for these (operations, another system to secure, a second copy of tenant data). Structure-aware chunking (by headings, clauses, tables, or markdown sections) rather than naive fixed-character splits; storing rich metadata (`doc_id`, `effective_date`, `section`, `version`).
 - **Hybrid Search:** Combining **keyword search (BM25 / Postgres `tsvector`)** (crucial for exact policy codes, ICD-10 codes, SKU/account numbers) with **vector similarity (`pgvector`)**, fused via **Reciprocal Rank Fusion (RRF)** + a **cross-encoder reranker**.
 - **Groundedness & Citations:** Prompting with numbered source chunks `[1]`, `[2]` and requiring inline citations + explicit refusal when the retrieved context does not support an answer.
 - **Embeddings in Depth (deeper than Phase 0 W1):** Bi-encoders (embed query and document separately — fast, used for search) vs **cross-encoders** (score each query–document pair together — slower, used for reranking); normalizing vectors; choosing dimensions; measuring retrieval separately from generation with **recall@k** and **MRR**.
@@ -326,6 +330,7 @@ ONLINE — every question
 - **Ingress Redaction & Tokenization:** Detecting and replacing PII/PHI (SSNs, account numbers, phones, emails, patient names, DOBs) with reversible placeholders (`<PERSON_1>`, `<ACCT_1>`) before sending to external LLM APIs.
 - **Zero-Data-Retention (ZDR) & VPC Routing:** Routing regulated payloads to ZDR enterprise endpoints or VPC-hosted open-weights models.
 - **Log & Trace Hygiene:** Ensuring observability traces, error logs, and eval datasets never store raw PII/PHI (log opaque IDs and redacted text only).
+- **Fairness in Decisions About People:** All three domains decide things about people (credit and disputes, claims, care). Learn protected attributes and their **proxies** (postcode, name, language), disparate-impact measures (outcome-rate ratios between groups), and why "we never send the attribute" does not make a system fair. Governance means measuring it, not assuming it.
 
 ### Real-World Domain Projects
 - **Fintech — PCI/PII Redaction Proxy for LLM Calls:** Reverse-proxy middleware that strips PANs, IBANs, SSNs, and emails before calling an LLM and re-hydrates safe tokens only in the trusted response layer.
