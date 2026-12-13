@@ -116,6 +116,9 @@ The senior-to-Staff differentiator: every change is measured.
 
 ## S7 — Attacking your own system (Phase 2, 4 weeks)
 
+Theory and depth come from the companion **AI security track** (`AI_workspace/ai-security/`, modules M01–M22);
+each S-module in `03` names the modules to read first.
+
 | Skill | Status | Learn | Prove |
 |---|---|---|---|
 | Tool authorization, least privilege, sandboxing (the confused deputy) | ✅ | `02` Sec 1 | `03` S1 |

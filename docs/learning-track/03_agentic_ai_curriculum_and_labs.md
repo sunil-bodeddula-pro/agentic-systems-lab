@@ -260,6 +260,7 @@ This section is the **quick refresher** of the systems-level facts you will use 
 ---
 
 ## Security Module S1: Tool Authorization, Least Privilege & Sandboxing (Track Week 1)
+- **Read first (AI security track):** M03 Identity, access and secrets · M05 Networks, isolation and sandboxing · M13 Securing agents and tools.
 - **Concepts to learn:** Confused deputy attacks, out-of-band auth context propagation (`user_id`, `tenant_id`, `roles`), tiered tool policies (`READ`, `WRITE`, `HIGH_IMPACT`), and container/microVM sandboxing.
 - **Lab S1 — Secure MCP Policy Gateway:**
   - *Build:* Middleware wrapping your Lab 3 MCP server that extracts verified JWT/session identity, strips any LLM-supplied `tenant_id`/`user_id`, enforces role-based allowlists and numeric limits (e.g., Fintech refund cap, Insurance adjuster payout limit, Healthcare physician-only order rule), and blocks unauthorized calls with a structured `FORBIDDEN` audit event.
@@ -268,6 +269,7 @@ This section is the **quick refresher** of the systems-level facts you will use 
 ---
 
 ## Security Module S2: Indirect Prompt Injection & Exfiltration Defenses (Track Week 2)
+- **Read first (AI security track):** M12 Prompt injection and jailbreaks · M05 (exfiltration channels).
 - **Concepts to learn:** Direct vs. indirect prompt injection, the Lethal Trifecta (private data + untrusted input + external egress), control-flow vs. data-flow separation (*CaMeL* pattern), argument allowlists, and markdown/URL sanitization.
 - **Lab S2 — Injection-Hardened Document Ingestion & Output Guard:**
   - *Build:*
@@ -279,6 +281,7 @@ This section is the **quick refresher** of the systems-level facts you will use 
 ---
 
 ## Security Module S3: Multi-Tenant RAG & Cache Isolation (Track Week 3 — Part A)
+- **Read first (AI security track):** M14 RAG, memory and multi-tenant data.
 - **Concepts to learn:** Pre-retrieval SQL/vector ACL filtering, cross-tenant semantic/prompt cache poisoning, and cross-tenant isolation testing.
 - **Lab S3 — Tenant-Isolated Hybrid RAG:**
   - *Build:* Add a `role_scope` column (`tenant_id` is already there from Lab 4A) + composite indexes to your `chunks` table; enforce `WHERE tenant_id = $1` inside every SQL/vector query; key all caches by `(tenant_id, role_scope)`.
@@ -287,6 +290,7 @@ This section is the **quick refresher** of the systems-level facts you will use 
 ---
 
 ## Security Module S4: PII / PHI Minimization & Governance (Track Week 3 — Part B)
+- **Read first (AI security track):** M11 Privacy and extraction attacks · M15 Output handling and guardrails · M21 Governance, risk and compliance.
 - **Concepts to learn:** Ingress PII/PHI detection & reversible tokenization (**Microsoft Presidio** or regex + NER), Zero-Data-Retention (ZDR) routing, zero-PII logging/tracing hygiene, and fairness in decisions about people (`02` Security Topic 4).
 - **Lab S4 — PII/PHI Redaction Proxy:**
   - *Build:* Add an ingress/egress proxy before external LLM calls that replaces emails, phones, SSNs, PAN/IBANs, and patient names with opaque tokens (`<EMAIL_1>`, `<ACCT_1>`), logs only redacted payloads to Langfuse, and re-hydrates tokens only in the trusted response layer when authorized.
@@ -296,6 +300,7 @@ This section is the **quick refresher** of the systems-level facts you will use 
 ---
 
 ## Security Module S5: Automated Red-Teaming, Guardrails & Audit Trails (Track Week 4)
+- **Read first (AI security track):** M19 Red teaming and security evaluation · M15 (measuring guardrails) · M20 Monitoring and AI incident response.
 - **Concepts to learn:** OWASP LLM Top 10 threat modeling, automated adversarial CI testing (**Promptfoo red-team** / **Garak**), append-only audit trails, and denial-of-wallet budgets.
 - **Lab S5 — CI Red-Team Gate & Immutable Audit Log:**
   - *Build:*

@@ -15,6 +15,11 @@ Read in order:
 Phase 4 Staff deep-dives (ongoing, ~1 per month; can overlap Phase 3). At 8–10 hours/week, Phases 0–2 take about
 5 months and Phase 3 about 1.5 more.
 
+**Companion track — AI security:** the full AI security roadmap and material (security basics for AI, attacks on
+models, LLM and agent security, AI infrastructure, governance; modules M01–M22) lives outside this repo in
+`AI_workspace/ai-security/` (moving to `engineering-notebook/ai-security/`). Phase 2's S1–S5 below are the hands-on
+application of it; each S-module in `03` names the modules to read first.
+
 **One rule throughout:** build every lab with your own hands, in one repo, and write a short note on what you learned.
 
 ## Concept Map — Where Each Concept Is Learned
@@ -56,6 +61,6 @@ Use this to check coverage. If a concept you meet at work is missing here, add a
 | | LLM gateway, per-tenant cost, online monitoring, drift, model upgrades | `00` S-D4 | Staff |
 | | Fine-tune vs RAG vs prompting; self-host vs API | `00` S-D1, S-D2 | Staff |
 | **Security** | Day-one baseline (identity, tenancy, no PII in traces, untrusted output) | `02` Security Baseline | every module |
-| | Tool authorization, prompt injection, tenant isolation, PII, red-team CI | `02` Part 2 | `03` S1–S5 |
+| | Tool authorization, prompt injection, tenant isolation, PII, red-team CI | `02` Part 2; AI security track M03–M20 | `03` S1–S5 |
 | | Fairness in decisions about people | `02` Security Topic 4 | `03` S4 |
 | **Electives** | Multi-agent / A2A, computer-use, voice agents, GraphRAG, fine-tuning data pipelines | `00` S-D5 | when needed |
